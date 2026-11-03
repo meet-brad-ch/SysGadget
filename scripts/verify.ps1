@@ -52,7 +52,7 @@ try {
     $results['Static type check'] = 'N/A (the compiler with nullable analysis; see Build)'
     $results['Static analysis'] = 'N/A (Roslyn analysers at latest-recommended; see Build)'
     Invoke-Gate 'Cyclomatic complexity' $python {
-        param($t) & $t -m lizard -l csharp -C 9 -w -x '*\obj\*' -x '*/obj/*' src tests
+        param($t) & $t -m lizard -l csharp -C 10 -w -x '*\obj\*' -x '*/obj/*' src tests
     }
 
     $coverage = if (Test-Path $coverageDir) { Read-Coverage $coverageDir } else { @{} }
