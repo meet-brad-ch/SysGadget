@@ -64,9 +64,9 @@ namespace SysGadget.Core
         [DllImport("dxgi.dll")]
         private static extern int CreateDXGIFactory1(ref Guid riid, out IntPtr factory);
 
-        /// <summary>Lists the hardware adapters; the software renderer is left out.</summary>
+        /// <summary>Lists the hardware adapters; the software renderer and the adapters of virtual monitors are left out.</summary>
         /// <returns>One entry per hardware adapter.</returns>
-        /// <exception cref="InvalidOperationException">DXGI could not be used.</exception>
+        /// <exception cref="InvalidOperationException">DXGI or the graphics kernel could not be used.</exception>
         public static IReadOnlyList<GpuAdapterInfo> List()
         {
             Guid factoryId = typeof(IDxgiFactory1).GUID;
@@ -102,7 +102,7 @@ namespace SysGadget.Core
                             throw new InvalidOperationException("GetDesc1 failed, HRESULT 0x" + hr.ToString("x8", CultureInfo.InvariantCulture));
                         }
 
-                        if ((desc.Flags & SoftwareAdapterFlag) == 0)
+                        if (IsHardwareGpu(desc))
                         {
                             adapters.Add(new GpuAdapterInfo(
                                 GpuInstanceName.FormatLuid(desc.LuidHigh, desc.LuidLow),
@@ -122,6 +122,19 @@ namespace SysGadget.Core
             }
 
             return adapters;
+        }
+
+        private static bool IsHardwareGpu(AdapterDesc1 desc)
+        {
+            bool isSoftware = (desc.Flags & SoftwareAdapterFlag) != 0;
+            if (isSoftware)
+            {
+                return false;
+            }
+
+            // DXGI describes a virtual monitor's adapter exactly like the real GPU; only the kernel tells them apart.
+            GpuAdapterType type = KernelAdapterTypeReader.Read(desc.LuidHigh, desc.LuidLow);
+            return !type.IsIndirectDisplay;
         }
     }
 }
