@@ -34,7 +34,7 @@ dotnet test tests/SysGadget.App.Tests
 1. Raise `<Version>` in `Directory.Build.props`, commit and push to master.
 2. Run `.\release.ps1`. It stops before tagging when master is not clean and in step with origin, or when the tag or release exists. It builds, runs every test (the Hardware ones too), builds the installer, pushes the annotated tag `v<version>` and creates the GitHub release with the setup and its SHA-256.
 
-CI (`.github/workflows/build.yml`) builds, tests and makes the installer on every push; on a `v*` tag it uploads the setup to the release (creating it when missing). CI leaves out tests marked `Category=Hardware` (real GPU, NVIDIA driver, two disks). Until the Actions quota is available again, releases are made from the desk with `release.ps1`.
+CI (`.github/workflows/build.yml`) builds, tests and makes the installer on every push; on a `v*` tag it uploads the setup to the release (creating it when missing, replacing the desk-built setup) and writes its SHA-256 into the notes (`scripts/update-release-hash.ps1`). CI leaves out tests marked `Category=Hardware` (real GPU, NVIDIA driver, two disks). Until the Actions quota is available again, releases are made from the desk with `release.ps1`.
 
 ## Use
 

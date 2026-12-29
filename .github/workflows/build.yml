@@ -2,7 +2,7 @@ name: build
 
 # Builds and tests SysGadget, publishes it self-contained for win-x64, and makes the installer with Inno Setup.
 # Every run keeps the installer as an artifact; a tag v1.2.3 also makes a release with it (or, when release.ps1
-# already released it from the desk, replaces the setup on that release with the CI-built one).
+# already released it from the desk, replaces the setup on that release with the CI-built one). Either way the notes get the SHA-256 of that setup.
 
 on:
   push:
@@ -77,3 +77,4 @@ jobs:
               --notes "The installer of SysGadget ${{ steps.version.outputs.version }} (self-contained, no .NET needed)."
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./scripts/update-release-hash.ps1 -Tag $env:GITHUB_REF_NAME -Setup $setup

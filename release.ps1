@@ -11,7 +11,8 @@ first problem, before anything is tagged or published:
   3. builds the installer (build-installer.ps1);
   4. tags v<version> ("SysGadget <version>", annotated) and pushes the tag;
   5. creates the GitHub release with the setup, its SHA-256 in the notes.
-The pushed tag also starts the CI release job; when CI runs again it replaces the setup with its own build.
+The pushed tag also starts the CI release job; it replaces the setup with its own build and
+puts the SHA-256 of that build in the notes (scripts\update-release-hash.ps1).
 Needs git, gh (logged in), the .NET SDK and Inno Setup.
 #>
 $ErrorActionPreference = 'Stop'
