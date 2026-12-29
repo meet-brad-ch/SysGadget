@@ -217,7 +217,7 @@ namespace SysGadget.Core.Tests
         }
 
         [Fact]
-        public void GpuRows_UseItemLabelsForOneAdapter_AndShortNamesForMore()
+        public void GpuRows_KeepTheItemLabels_AndStandInTheSectionOfTheirAdapter()
         {
             GpuSample rtx = new GpuSample(new GpuAdapterInfo("a", "NVIDIA GeForce RTX 4090", 8UL << 30), 33.0, 2UL << 30);
             GpuSample intel = new GpuSample(new GpuAdapterInfo("b", "Intel(R) UHD Graphics 770", 1UL << 30), 5.0, 0);
@@ -226,12 +226,14 @@ namespace SysGadget.Core.Tests
             Assert.Equal("33 %", MeterRowBuilder.GpuLoad(new[] { rtx })[0].ValueText);
             Assert.Equal("VRAM", MeterRowBuilder.GpuMemory(new[] { rtx })[0].Label);
             Assert.Equal("2.0 / 8.0 GB", MeterRowBuilder.GpuMemory(new[] { rtx })[0].ValueText);
-            Assert.Equal("RTX 4090", MeterRowBuilder.GpuLoad(new[] { rtx, intel })[0].Label);
-            Assert.Equal("UHD Graphics 770", MeterRowBuilder.GpuMemory(new[] { rtx, intel })[1].Label);
+            Assert.Equal("RTX 4090", MeterRowBuilder.GpuLoad(new[] { rtx })[0].Device);
+            IReadOnlyList<MeterRow> two = MeterRowBuilder.GpuMemory(new[] { rtx, intel });
+            Assert.Equal(new[] { "VRAM", "VRAM" }, two.Select(r => r.Label));
+            Assert.Equal(new[] { "RTX 4090", "UHD Graphics 770" }, two.Select(r => r.Device));
         }
 
         [Fact]
-        public void GpuTemperature_LabelsTempForOneGpu_ShortNamesForMore_AndUsesTheGpuLimits()
+        public void GpuTemperature_StandsInTheSectionOfItsGpu_AndUsesTheGpuLimits()
         {
             TemperatureReading rtx = new TemperatureReading("NVIDIA GeForce RTX 4090", "GPU", 54.0, 88.0, 96.0);
             TemperatureReading hot = new TemperatureReading("NVIDIA GeForce RTX 3060", "GPU", 96.0, 88.0, 96.0);
@@ -243,8 +245,8 @@ namespace SysGadget.Core.Tests
             Assert.Equal("54 °C", single.ValueText);
             Assert.False(single.HasBar);
             Assert.Equal(AlertLevel.Normal, single.Alert);
-            Assert.Equal("RTX 4090", two[0].Label);
-            Assert.Equal("RTX 3060", two[1].Label);
+            Assert.Equal(new[] { "Temp", "Temp" }, two.Select(r => r.Label));
+            Assert.Equal(new[] { "RTX 4090", "RTX 3060" }, two.Select(r => r.Device));
             Assert.Equal(AlertLevel.Critical, two[1].Alert);
         }
 

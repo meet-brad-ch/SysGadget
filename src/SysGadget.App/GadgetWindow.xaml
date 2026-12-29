@@ -156,6 +156,17 @@
             </Grid>
         </DataTemplate>
 
+        <!-- A row of a card; the first row of a device's section has the device name above it. -->
+        <DataTemplate x:Key="SectionRowTemplate">
+            <StackPanel>
+                <TextBlock Text="{Binding Heading}" Foreground="{StaticResource TextBrush}" FontSize="11"
+                           FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Heading}"
+                           Margin="0,0,0,4"
+                           Visibility="{Binding HasHeading, Converter={StaticResource Visible}}" />
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource RowTemplate}" Focusable="False" />
+            </StackPanel>
+        </DataTemplate>
+
         <!-- Each group is a card: title, divider, rows, core strip. -->
         <DataTemplate x:Key="GroupTemplate">
             <Border Width="{Binding DataContext.SectionWidth, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -167,7 +178,7 @@
                                FontWeight="SemiBold" />
                     <Rectangle Height="1" Fill="{StaticResource DividerBrush}" Margin="0,6,0,6"
                                Visibility="{Binding HasBody, Converter={StaticResource Visible}}" />
-                    <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource RowTemplate}"
+                    <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource SectionRowTemplate}"
                                   Grid.IsSharedSizeScope="True"
                                   Visibility="{Binding HasRows, Converter={StaticResource Visible}}" />
                     <ItemsControl ItemsSource="{Binding CompactRows}" Height="58" Margin="0,2,0,4"

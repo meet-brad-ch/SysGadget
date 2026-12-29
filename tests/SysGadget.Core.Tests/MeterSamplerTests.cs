@@ -218,6 +218,23 @@ namespace SysGadget.Core.Tests
         }
 
         [Fact]
+        public void Sample_TwoGpus_KeepsTheTitle_AndTheRowsOfEachDeviceTogether()
+        {
+            MeterRegistry registry = new MeterRegistry(FakeMachine.Sources(TwoDisks, secondGpu: true));
+            using (MeterSampler sampler = new MeterSampler(registry))
+            {
+                GadgetSettings settings = OnlyItems(MeterCatalog.GpuLoad, MeterCatalog.GpuMemory, MeterCatalog.GpuTemperature);
+
+                GroupSection gpu = sampler.Sample(settings, Context).Single();
+
+                Assert.Equal("GPU", gpu.Title);
+                Assert.Equal(
+                    new[] { "RTX 4090 Load", "RTX 4090 VRAM", "RTX 4090 Temp", "UHD Graphics 770 Load", "UHD Graphics 770 VRAM" },
+                    gpu.Rows.Select(r => r.Device + " " + r.Label));
+            }
+        }
+
+        [Fact]
         public void Sample_TemperaturesWithoutSource_ShowTheReasonRow()
         {
             using (MeterSampler sampler = FakeSampler())

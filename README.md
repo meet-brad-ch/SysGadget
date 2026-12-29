@@ -40,6 +40,7 @@ CI (`.github/workflows/build.yml`) builds, tests and makes the installer on ever
 
 - Right-click the gadget or its tray icon: Settings, Always on top, Thin bar, Exit.
 - Drag the floating window by any part of it; it stops flush with the screen edges and its place is kept.
+- The GPU card has a section per graphics card: its name, then its load, VRAM and temperature. The thin bar leaves the name out.
 - Double-click the gadget to switch between the cards and the thin bar (one line per group). To choose which item a group shows in the thin bar, right-click the item in the Settings tree and choose "Show in thin bar"; without a choice it is the group's first ticked item. The tree marks it "thin bar". Unticking the chosen item clears the choice.
 - Settings: position (floating, left, right, top, bottom), monitor, card width (200 to 800), opacity, always on top, thin bar, columns or stack (floating), reserve screen space (docked), update interval, network bandwidth in Mbit/s (a full Down/Up bar), cores as vertical bars, and a tree of groups and items: tick to show, drag to reorder (items stay in their group). Each drive has its own Read, Write and Free entries.
 - Temperatures: tick "All sensors" in the Temperatures group. The gadget asks to restart as administrator (LibreHardwareMonitor needs it) and asks again at start while the temperatures are on. Values turn amber near and red at the device's own limits (drive warning/critical, GPU slow-down/shut-down), else at 75/90 °C. CPU temperatures may be missing when Windows blocks LibreHardwareMonitor's driver.
@@ -67,6 +68,7 @@ CI (`.github/workflows/build.yml`) builds, tests and makes the installer on ever
 - 2026-10-25 — Display as groups of items; the catalogue is data and the behaviour sits in a registry keyed by ids, so the sampler has no per-item code.
 - 2026-10-25 — A hidden item is not sampled; its source is closed when no visible item needs it.
 - 2026-10-25 — GPU temperature through NVML: works without admin rights, NVIDIA only.
+- 2026-12-29 — Adapters that Windows marks as indirect displays (virtual monitors, for example of a VR headset) are not GPUs: DXGI lists them with the name and memory of the real card, so the type is read from the graphics kernel (`KernelAdapterTypeReader`).
 - 2026-10-25 — Minimum width 200: label, a bar at its 36 px minimum and the value always fit on one line.
 - 2026-10-25 — Docking does not reserve the edge by default: Windows reserves an app bar's whole edge, which left half the strip empty; the overlay is only as tall as its cards.
 - 2026-10-25 — Default is a floating window with one column per group, centred at the top; the cards are coloured as a rainbow by position.

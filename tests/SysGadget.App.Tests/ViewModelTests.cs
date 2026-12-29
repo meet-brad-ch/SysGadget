@@ -39,6 +39,26 @@ namespace SysGadget.App.Tests
         }
 
         [Fact]
+        public void GroupViewModel_Update_PutsTheDeviceNameAboveTheFirstRowOfEachDeviceOnly()
+        {
+            GroupViewModel group = new GroupViewModel(MeterCatalog.GpuGroup, "GPU", Colors.Red);
+
+            group.Update(new GroupSection(MeterCatalog.GpuGroup, "GPU", new[]
+            {
+                new MeterRow("Load", "30 %", 30.0, true, device: "RTX 4090"),
+                new MeterRow("Temp", "50 °C", 0.0, false, device: "RTX 4090"),
+                new MeterRow("Load", "5 %", 5.0, true, device: "UHD Graphics 770"),
+            }));
+
+            Assert.Equal(new[] { "RTX 4090", "", "UHD Graphics 770" }, group.Rows.Select(r => r.Heading));
+            Assert.Equal(new[] { true, false, true }, group.Rows.Select(r => r.HasHeading));
+
+            group.Update(new GroupSection(MeterCatalog.CpuGroup, "CPU", new[] { new MeterRow("Total", "20 %", 20.0, true) }));
+
+            Assert.False(group.Rows.Single().HasHeading);
+        }
+
+        [Fact]
         public void GroupViewModel_Brushes_TintTheCardTowardsItsAccent()
         {
             Color accent = Color.FromRgb(0x4D, 0xA3, 0xFF);
@@ -84,13 +104,13 @@ namespace SysGadget.App.Tests
         {
             RowViewModel row = new RowViewModel();
 
-            row.Update(new MeterRow("990 PRO Composite", "72 °C", 0.0, false, false, string.Empty, AlertLevel.Warning));
+            row.Update(new MeterRow("990 PRO Composite", "72 °C", 0.0, false, false, string.Empty, AlertLevel.Warning), string.Empty);
             Assert.Equal(1, row.Level);
 
-            row.Update(new MeterRow("Total", "95 %", 95.0, true));
+            row.Update(new MeterRow("Total", "95 %", 95.0, true), string.Empty);
             Assert.Equal(2, row.Level);
 
-            row.Update(new MeterRow("Time", "Sun 10:00:00", 0.0, false));
+            row.Update(new MeterRow("Time", "Sun 10:00:00", 0.0, false), string.Empty);
             Assert.Equal(0, row.Level);
         }
 

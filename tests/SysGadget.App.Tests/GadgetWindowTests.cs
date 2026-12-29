@@ -103,7 +103,7 @@ namespace SysGadget.App.Tests
                     }),
                     new GroupSection(MeterCatalog.GpuGroup, "GPU", new[]
                     {
-                        new MeterRow("Load", "80 %", 80.0, true),
+                        new MeterRow("Load", "80 %", 80.0, true, device: "RTX 4090"),
                         new MeterRow("Down", "1.0 KB/s", 0.0, false),
                     }),
                     new GroupSection(MeterCatalog.SystemGroup, "System", new[]

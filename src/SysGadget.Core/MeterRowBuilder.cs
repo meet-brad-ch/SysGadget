@@ -82,13 +82,13 @@ namespace SysGadget.Core
 
         /// <summary>GPU load per adapter.</summary>
         /// <param name="samples">The GPU samples.</param>
-        /// <returns>One row per adapter: "Load" with one adapter, the short adapter name with more.</returns>
+        /// <returns>One row per adapter: "Load", in the section of the adapter.</returns>
         public static IReadOnlyList<MeterRow> GpuLoad(IReadOnlyList<GpuSample> samples)
         {
             List<MeterRow> rows = new List<MeterRow>(samples.Count);
             foreach (GpuSample sample in samples)
             {
-                rows.Add(Percent(GpuLabel(samples, sample, "Load"), sample.LoadPercent));
+                rows.Add(Percent("Load", sample.LoadPercent, ShortDeviceName(sample.Adapter.Name)));
             }
 
             return rows;
@@ -96,17 +96,18 @@ namespace SysGadget.Core
 
         /// <summary>GPU dedicated memory per adapter.</summary>
         /// <param name="samples">The GPU samples.</param>
-        /// <returns>One row per adapter: "VRAM" with one adapter, the short adapter name with more.</returns>
+        /// <returns>One row per adapter: "VRAM", in the section of the adapter.</returns>
         public static IReadOnlyList<MeterRow> GpuMemory(IReadOnlyList<GpuSample> samples)
         {
             List<MeterRow> rows = new List<MeterRow>(samples.Count);
             foreach (GpuSample sample in samples)
             {
                 rows.Add(new MeterRow(
-                    GpuLabel(samples, sample, "VRAM"),
+                    "VRAM",
                     ByteFormat.Pair(sample.DedicatedUsedBytes, sample.Adapter.DedicatedBytes),
                     sample.MemoryPercent,
-                    true));
+                    true,
+                    device: ShortDeviceName(sample.Adapter.Name)));
             }
 
             return rows;
@@ -114,14 +115,14 @@ namespace SysGadget.Core
 
         /// <summary>GPU core temperature per GPU, with its peak, coloured against the GPU's own limits.</summary>
         /// <param name="readings">One reading per GPU, the hardware name being the GPU name.</param>
-        /// <returns>One row per GPU without a bar: "Temp" with one GPU, the short GPU name with more.</returns>
+        /// <returns>One row per GPU without a bar: "Temp", in the section of the GPU.</returns>
         public static IReadOnlyList<MeterRow> GpuTemperature(IReadOnlyList<TemperatureReading> readings)
         {
             List<MeterRow> rows = new List<MeterRow>(readings.Count);
             foreach (TemperatureReading reading in readings)
             {
-                string label = readings.Count == 1 ? "Temp" : ShortDeviceName(reading.HardwareName);
-                rows.Add(TemperatureRow(label, reading, reading.WarningCelsius, reading.CriticalCelsius));
+                string device = ShortDeviceName(reading.HardwareName);
+                rows.Add(TemperatureRow("Temp", reading, reading.WarningCelsius, reading.CriticalCelsius, device));
             }
 
             return rows;
@@ -152,7 +153,8 @@ namespace SysGadget.Core
                 : AlertLevel.Normal;
         }
 
-        private static MeterRow TemperatureRow(string label, TemperatureReading reading, double? warning, double? critical)
+        private static MeterRow TemperatureRow(
+            string label, TemperatureReading reading, double? warning, double? critical, string device = "")
         {
             return new MeterRow(
                 label,
@@ -161,7 +163,8 @@ namespace SysGadget.Core
                 false,
                 false,
                 string.Empty,
-                TemperatureAlert(reading.Celsius, warning, critical));
+                TemperatureAlert(reading.Celsius, warning, critical),
+                device);
         }
 
         /// <summary>Throughput of the busiest adapter.</summary>
@@ -332,14 +335,9 @@ namespace SysGadget.Core
             return new[] { new MeterRow("Uptime", ByteFormat.Uptime(uptime), 0.0, false) };
         }
 
-        private static string GpuLabel(IReadOnlyList<GpuSample> samples, GpuSample sample, string single)
+        private static MeterRow Percent(string label, double percent, string device = "")
         {
-            return samples.Count == 1 ? single : ShortDeviceName(sample.Adapter.Name);
-        }
-
-        private static MeterRow Percent(string label, double percent)
-        {
-            return new MeterRow(label, PercentText(percent), percent, true);
+            return new MeterRow(label, PercentText(percent), percent, true, device: device);
         }
 
         private static string Degrees(double celsius)

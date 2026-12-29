@@ -80,9 +80,12 @@ namespace SysGadget.App
                 target.Add(new RowViewModel());
             }
 
+            string previousDevice = string.Empty;
             for (int i = 0; i < rows.Count; i++)
             {
-                target[i].Update(rows[i]);
+                string device = rows[i].Device;
+                target[i].Update(rows[i], device == previousDevice ? string.Empty : device);
+                previousDevice = device;
             }
         }
 

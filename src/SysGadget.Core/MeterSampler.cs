@@ -78,7 +78,9 @@ namespace SysGadget.Core
                 rows.AddRange(settings.ThinBar ? FirstLine(itemRows) : itemRows);
             }
 
-            return new GroupSection(group.Id, MeterCatalog.GetGroup(group.Id).Title, rows);
+            // keep the rows of a device together, devices in the order they first appear
+            List<MeterRow> byDevice = rows.GroupBy(r => r.Device).SelectMany(device => device).ToList();
+            return new GroupSection(group.Id, MeterCatalog.GetGroup(group.Id).Title, byDevice);
         }
 
         /// <summary>

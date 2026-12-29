@@ -14,6 +14,7 @@ namespace SysGadget.Core
         /// How alarming the value is, when the builder knows (temperatures against device limits);
         /// null lets the view judge a bar by its fill.
         /// </param>
+        /// <param name="device">The device whose section of the card the row stands in (the graphics card); empty without a section.</param>
         public MeterRow(
             string label,
             string valueText,
@@ -21,7 +22,8 @@ namespace SysGadget.Core
             bool hasBar,
             bool compact = false,
             string instance = "",
-            AlertLevel? alert = null)
+            AlertLevel? alert = null,
+            string device = "")
         {
             Label = label;
             ValueText = valueText;
@@ -30,7 +32,11 @@ namespace SysGadget.Core
             Compact = compact;
             Instance = instance;
             Alert = alert;
+            Device = device;
         }
+
+        /// <summary>The device whose section of the card the row stands in (the graphics card); empty without a section.</summary>
+        public string Device { get; }
 
         /// <summary>How alarming the value is, when the builder knows; null lets the view judge a bar by its fill.</summary>
         public AlertLevel? Alert { get; }
